@@ -8,6 +8,7 @@ targets:
   - esp32s3
   - esp32c3
   - esp32c6
+  - esp32p4
 dependencies:
   idf: ">=6.0"
   joltwallet/littlefs:

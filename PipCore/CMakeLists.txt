@@ -75,38 +75,6 @@ list(APPEND srcs
     "Platforms/ESP32/Core/Core.cpp"
 )
 
-if(NOT DEFINED CONFIG_PIPCORE_ENABLE_PREFS)
-    idf_build_get_property(_pipcore_sdkconfig SDKCONFIG)
-    if(_pipcore_sdkconfig AND EXISTS "${_pipcore_sdkconfig}")
-        file(STRINGS "${_pipcore_sdkconfig}" _pipcore_sdkconfig_lines)
-        foreach(_line IN LISTS _pipcore_sdkconfig_lines)
-            if(_line MATCHES "^CONFIG_PIPCORE_ENABLE_PREFS=y")
-                set(CONFIG_PIPCORE_ENABLE_PREFS y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_ENABLE_WIFI=y")
-                set(CONFIG_PIPCORE_ENABLE_WIFI y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_ENABLE_OTA=y")
-                set(CONFIG_PIPCORE_ENABLE_OTA y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_ENABLE_DEBUG=y")
-                set(CONFIG_PIPCORE_ENABLE_DEBUG y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_DEBUG_CONSOLE=y")
-                set(CONFIG_PIPCORE_DEBUG_CONSOLE y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_ENABLE_AUDIO=y")
-                set(CONFIG_PIPCORE_ENABLE_AUDIO y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_ENABLE_TOUCH=y")
-                set(CONFIG_PIPCORE_ENABLE_TOUCH y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_DISPLAY_ST7789=y")
-                set(CONFIG_PIPCORE_DISPLAY_ST7789 y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_DISPLAY_ST7796=y")
-                set(CONFIG_PIPCORE_DISPLAY_ST7796 y)
-            elseif(_line MATCHES "^CONFIG_PIPCORE_DISPLAY_ILI9488=y")
-                set(CONFIG_PIPCORE_DISPLAY_ILI9488 y)
-            endif()
-        endforeach()
-        unset(_pipcore_sdkconfig_lines)
-    endif()
-    unset(_pipcore_sdkconfig)
-endif()
-
 set(priv_requires
     "heap"
     "esp_timer"
@@ -116,56 +84,24 @@ set(priv_requires
     "freertos"
     "esp_driver_gpio"
     "esp_adc"
+    "esp_driver_spi"
     "log"
+    "nvs_flash"
+    "esp_driver_i2s"
+    "esp_driver_i2c"
+    "esp_driver_uart"
+    "esp_driver_usb_serial_jtag"
+    "esp_partition"
+    "spi_flash"
+    "esp_security"
+    "efuse"
+    "app_update"
+    "esp_wifi"
+    "esp_netif"
+    "esp_event"
+    "esp_http_client"
+    "mbedtls"
 )
-
-if(CONFIG_PIPCORE_ENABLE_PREFS OR CONFIG_PIPCORE_ENABLE_WIFI OR (CONFIG_PIPCORE_ENABLE_DEBUG AND CONFIG_PIPCORE_DEBUG_CONSOLE))
-    list(APPEND priv_requires "nvs_flash")
-endif()
-
-if(CONFIG_PIPCORE_ENABLE_AUDIO)
-    list(APPEND priv_requires "esp_driver_i2s")
-endif()
-
-if(CONFIG_PIPCORE_ENABLE_TOUCH)
-    list(APPEND priv_requires "esp_driver_i2c")
-endif()
-
-if(CONFIG_PIPCORE_DISPLAY_ST7789 OR CONFIG_PIPCORE_DISPLAY_ST7796 OR CONFIG_PIPCORE_DISPLAY_ILI9488)
-    list(APPEND priv_requires "esp_driver_spi")
-endif()
-
-if(CONFIG_PIPCORE_ENABLE_DEBUG AND CONFIG_PIPCORE_DEBUG_CONSOLE)
-    list(APPEND priv_requires
-        "esp_driver_uart"
-        "esp_driver_usb_serial_jtag"
-        "esp_partition"
-        "spi_flash"
-        "esp_security"
-        "efuse"
-        "app_update"
-    )
-endif()
-
-if(CONFIG_PIPCORE_ENABLE_WIFI)
-    list(APPEND priv_requires
-        "esp_wifi"
-        "esp_netif"
-        "esp_event"
-    )
-endif()
-
-if(CONFIG_PIPCORE_ENABLE_OTA)
-    list(APPEND priv_requires
-        "esp_http_client"
-        "app_update"
-        "esp_partition"
-        "spi_flash"
-        "esp_security"
-        "efuse"
-        "mbedtls"
-    )
-endif()
 
 idf_component_register(
     SRCS "${srcs}"
